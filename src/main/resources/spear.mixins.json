@@ -2,7 +2,9 @@
   "required": true,
   "package": "net.masuno.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "SmithingScreenHandlerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

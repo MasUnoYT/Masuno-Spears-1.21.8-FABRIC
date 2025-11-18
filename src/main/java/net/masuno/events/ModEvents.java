@@ -5,11 +5,13 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.EndTick;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.masuno.SpearBackport;
 import net.masuno.network.SpearHitPayload;
 import net.masuno.network.VelocityPayload;
 import net.masuno.spear.ModItems;
+import net.masuno.spear.SpearUpgradeManager;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -32,7 +34,15 @@ public class ModEvents {
     }
 
    public static void init() {
+      // Player join event - give starter spear and handle upgrades
+      ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+         SpearUpgradeManager.getInstance().onPlayerJoin(handler.player);
+      });
+
       ServerTickEvents.END_SERVER_TICK.register((EndTick)server -> {
+         // Update playtime and check for upgrades
+         SpearUpgradeManager.getInstance().tick(server);
+
          for (ServerWorld world : server.getWorlds()) {
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (!player.isUsingItem() || !player.getMainHandStack().isIn(ModItems.SPEARS)) {
